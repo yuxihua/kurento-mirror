@@ -1,0 +1,24 @@
+name: Mirror Kurento to GHCR
+
+on:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull and push
+        run: |
+          docker pull kurento/kurento-media-server:7.3.0
+          docker tag kurento/kurento-media-server:7.3.0 ghcr.io/${{ github.repository_owner }}/kurento-media-server:7.3.0
+          docker push ghcr.io/${{ github.repository_owner }}/kurento-media-server:7.3.0
